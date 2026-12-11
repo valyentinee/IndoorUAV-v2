@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IndoorUAV-v2 · Indoor Vision-Language UAV Navigation</title>
+  <meta name="description" content="Explore 10,000 reconstructed interiors, follow simulated UAV flights, and compare navigation results on IndoorUAV-v2.">
+  <meta name="theme-color" content="#101726">
+  <meta name="citation_title" content="IndoorUAV-v2: Benchmarking Indoor Vision-Language UAV Navigation at Larger Scale and Higher Fidelity">
+  <meta name="citation_author" content="Yu Liu">
+  <meta name="citation_author" content="Bosijin Zhang">
+  <meta name="citation_author" content="Hubert Lim">
+  <meta name="citation_author" content="Xu Liu">
+  <meta name="citation_author" content="Xida Liu">
+  <meta name="citation_author" content="Manni Cui">
+  <meta name="citation_author" content="Zhouhui Lian">
+  <link rel="icon" href="assets/indooruav-logo.webp" type="image/webp">
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
+</head>
+<body id="top">
+  <a href="#demo" class="skip">Skip to the demo</a>
+  <header class="intro">
+    <div class="wrap topbar">
+      <a href="#top" class="logo" aria-label="IndoorUAV-v2 home"><img src="assets/indooruav-logo.webp" alt="IndoorUAV-v2" width="1200" height="697"></a>
+      <nav id="site-nav" aria-label="Project">
+        <a href="#demo">Demo</a>
+        <a href="#flights">Flights</a>
+        <a href="#simulator">Simulator</a>
+        <a href="#dataset">Dataset</a>
+        <a href="#navmaster">NavMaster</a>
+        <a href="#results">Results</a>
+      </nav>
+      <button class="mobile-nav" type="button" aria-expanded="false" aria-label="Toggle navigation" aria-controls="site-nav"><span></span></button>
+    </div>
+    <div class="wrap cover">
+      <h1>
+        <strong>IndoorUAV<span>-v2</span><span class="sr">:</span></strong>
+        <span class="title-line">Benchmarking Indoor Vision-Language UAV Navigation at Larger Scale and Higher Fidelity</span>
+      </h1>
+      <div class="authors">
+        <span>Yu Liu<sup>1*</sup>,</span>
+        <span>Bosijin Zhang<sup>2*</sup>,</span>
+        <span>Hubert Lim<sup>1</sup>,</span>
+        <span>Xu Liu<sup>1</sup>,</span>
+        <span>Xida Liu<sup>1</sup>,</span>
+        <span>Manni Cui<sup>2</sup>,</span>
+        <span>Zhouhui Lian<sup>1†</sup></span>
+      </div>
+      <div class="schools">
+        <p><sup>1</sup> Wangxuan Institute of Computer Technology, Peking University</p>
+        <p><sup>2</sup> School of Electronic Information and Communications, Huazhong University of Science and Technology</p>
+      </div>
+      <p class="credits">* Equal contribution <span aria-hidden="true">·</span> † <a href="mailto:lianzhouhui@pku.edu.cn">Corresponding author</a></p>
+      <nav class="resources" aria-label="Project resources">
+        <!-- To enable a resource, replace aria-disabled="true" with its href. -->
+        <a role="link" aria-disabled="true"><span class="resource-icon arxiv" aria-hidden="true"></span>Paper</a>
+        <a role="link" aria-disabled="true" aria-label="Dataset on ModelScope">
+          <img class="modelscope-icon" src="assets/modelscope.png" width="21" height="21" alt="">Dataset
+        </a>
+        <a role="link" aria-disabled="true"><span class="resource-icon github" aria-hidden="true"></span>Code</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section id="demo" aria-label="Project demo">
+      <div class="wrap demo-player">
+        <video id="project-video" playsinline controls preload="none" poster="assets/demo-cover.jpg"
+               src="assets/indooruav-v2-demo.mp4" width="1600" height="800"
+               aria-label="Full IndoorUAV-v2 demo with English subtitles">
+          <a href="assets/indooruav-v2-demo.mp4">Open the full demo</a>
+        </video>
+        <button type="button" id="play-demo" aria-controls="project-video" hidden>
+          <span class="play-label">Watch demo <span class="duration">2:53</span></span>
+        </button>
+      </div>
+    </section>
+    <div class="stat-line">
+      <dl class="wrap metrics" aria-label="Dataset size">
+        <div><dt>Indoor scenes</dt><dd>10,000</dd></div>
+        <div><dt>Simulated trajectories</dt><dd>691,120</dd></div>
+        <div><dt>Route-level VLN tasks</dt><dd>2.7M</dd></div>
+        <div><dt>Local VLA tasks</dt><dd>3.1M</dd></div>
+      </dl>
+      <details class="wrap more" id="abstract">
+        <summary>Abstract</summary>
+        <p>Enabling UAVs to follow natural-language instructions and navigate safely through complex indoor environments remains a challenge. Although IndoorUAV provides an initial benchmark for indoor aerial vision-language navigation (VLN), its limited scene diversity and data scale, together with the absence of collision and aerodynamic modeling, restrict realistic training and evaluation.</p>
+        <p>This paper introduces <strong>IndoorUAV-v2</strong>, a large-scale benchmark that combines diverse realistic indoor environments with physics-based flight simulation. Specifically, 10,000 indoor scenes are reconstructed using 2D Gaussian Splatting and paired with metric-aligned collision geometry. These scenes are integrated into Unreal Engine 5 to support continuous six-degree-of-freedom flight dynamics and rigid-body collision detection. An automated data construction pipeline further generates 2.7 million long-horizon, cross-region VLN tasks and 3.1 million fine-grained vision-language-action (VLA) tasks, accompanied by hierarchical instruction annotations.</p>
+        <p>By integrating route planning with action execution, <strong>NavMaster</strong> is proposed as a competitive baseline that couples a high-level multimodal route planner with an action-level arbitration policy. Extensive experiments evaluate and compare NavMaster with representative navigation methods on the proposed benchmark. The results reveal persistent difficulties in precise instruction following and collision-free flight under continuous dynamics. To our knowledge, IndoorUAV-v2 is the largest dataset to date for indoor vision-language UAV navigation, providing a scalable testbed with greater scene diversity and physical fidelity for training and evaluation. Our code and data will be publicly available.</p>
+        <a class="overview-link" href="assets/overview.webp" target="_blank" rel="noopener">View full benchmark figure ↗</a>
+      </details>
+    </div>
+    <section id="flights" class="wrap block split">
+      <div>
+        <p class="eyebrow">Indoor flight</p>
+        <h2>Can the drone clear the doorway?</h2>
+      </div>
+      <p class="lead">A route through a doorway can leave little room for error. Even from the same starting point, small changes in heading or speed can lead to a collision. IndoorUAV-v2 simulates the drone’s motion and checks for contact with walls and furniture throughout each flight.</p>
+    </section>
+
+    <section class="tint" id="simulator">
+      <div class="wrap block">
+        <div class="split scene-intro">
+          <div>
+            <p class="eyebrow">Simulation platform</p>
+            <h2>Inside 10,000 reconstructed spaces</h2>
+          </div>
+          <p class="lead">We use panoramic RGB-D observations from 1,000 real-world scans and 9,000 synthetic interiors in Realsee3D. Each scene pairs a visual reconstruction with a physical surface for collision checks.</p>
+        </div>
+        <div class="interiors" aria-label="Sample reconstructions. Select to enlarge.">
+          <button type="button"><img src="assets/interior-1.webp" loading="lazy" alt="Open-plan interior with a kitchen and living area"></button>
+          <button type="button"><img src="assets/interior-2.webp" loading="lazy" alt="Wood-floored apartment with a long central passage"></button>
+          <button type="button"><img src="assets/interior-3.webp" loading="lazy" alt="Reconstructed home with several connected rooms"></button>
+          <button type="button"><img src="assets/interior-4.webp" loading="lazy" alt="Interior with large rooms on both sides of the hallway"></button>
+          <button type="button"><img src="assets/interior-5.webp" loading="lazy" alt="Reconstructed interior with a narrow connecting corridor"></button>
+          <button type="button"><img src="assets/interior-6.webp" loading="lazy" alt="Overhead reconstruction of a furnished apartment"></button>
+        </div>
+        <div class="lab">
+          <div class="lab-text">
+            <div class="switch" role="group" id="select-lab" aria-label="Simulator display">
+              <button type="button" aria-pressed="true" data-panel="geometry">Geometry</button>
+              <button type="button" aria-pressed="false" data-panel="cameras">Camera views</button>
+            </div>
+            <div id="geometry-text">
+              <h3>Where do the walls begin?</h3>
+              <p>Depth-supervised 2D Gaussian Splatting reconstructs the appearance of each room. A Poisson mesh defines the surfaces the drone can hit. Both share the same metric coordinates in Unreal Engine 5.</p>
+              <p>ProjectAirSim simulates continuous six-degree-of-freedom flight, including roll and pitch as the drone accelerates.</p>
+              <p class="hint">Drag the divider to compare the rendering and mesh.</p>
+            </div>
+            <div id="cameras-text" hidden>
+              <h3>Four views of one moment</h3>
+              <p>The forward camera shows what the agent sees. A third-person camera reveals the clearance between the drone, the dining table, and the chairs.</p>
+              <p>Unreal Engine 5 also renders the scene in low light. SIBR Viewer produces the depth map at the corresponding camera pose.</p>
+            </div>
+          </div>
+          <figure id="geometry" class="scene-compare">
+            <div class="scene-pair">
+              <img src="assets/scene-mesh.webp" alt="Poisson collision mesh of a furnished apartment" width="1200" height="830" loading="lazy">
+              <img src="assets/scene-view.webp" alt="Gaussian rendering of the same apartment" class="render-layer" width="1200" height="830" loading="lazy">
+              <div class="divider" aria-hidden="true"><span>↔</span></div>
+              <input type="range" id="split-position" aria-label="Percentage of visual rendering shown over collision mesh" min="0" max="100" value="55">
+            </div>
+            <figcaption><span>Gaussian rendering</span><span>Collision mesh</span></figcaption>
+          </figure>
+          <div id="cameras" class="camera-grid" hidden>
+            <figure><img src="assets/view-1.webp" loading="lazy" alt="First-person RGB view across a dining table"><figcaption>First-person</figcaption></figure>
+            <figure><img src="assets/view-2.webp" loading="lazy" alt="Drone beside the dining table"><figcaption>Third-person</figcaption></figure>
+            <figure><img src="assets/view-3.webp" loading="lazy" alt="Dining area rendered in low light"><figcaption>Low light</figcaption></figure>
+            <figure><img src="assets/view-4.webp" loading="lazy" alt="Depth map of the dining area"><figcaption>Depth</figcaption></figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap block" id="dataset">
+      <p class="eyebrow">Dataset</p>
+      <h2>One flight, three levels of supervision</h2>
+      <p class="lead">A drone turns from the sofa toward the dining table, then flies into the hallway. Select a frame to see what the drone faces and which part of the instruction it follows.</p>
+      <img id="selected-frame" src="assets/frame-3.webp" alt="Dining table ahead, sofa to the right" loading="lazy" width="400" height="400">
+      <div id="keyframes" class="keyframes" role="group" aria-label="Choose a keyframe to inspect">
+        <button type="button" data-frame="0" aria-pressed="false"><img src="assets/frame-1.webp" alt="Dark green sofa facing a white sofa" loading="lazy"><span>K1</span></button>
+        <button type="button" data-frame="1" aria-pressed="false"><img src="assets/frame-2.webp" alt="Sofa and white armchair as the UAV turns" loading="lazy"><span>K2</span></button>
+        <button type="button" data-frame="2" aria-pressed="true"><img src="assets/frame-3.webp" alt="Dining table ahead, sofa to the right" loading="lazy"><span>K3</span></button>
+        <button type="button" data-frame="3" aria-pressed="false"><img src="assets/frame-4.webp" alt="Kitchen entrance and dining table to the left" loading="lazy"><span>K4</span></button>
+        <button type="button" data-frame="4" aria-pressed="false"><img src="assets/frame-5.webp" alt="Bathroom at the end of a hallway" loading="lazy"><span>K5</span></button>
+      </div>
+      <div class="sample-notes">
+        <div id="question" aria-live="polite">
+          <h3>Spatial VQA <small id="frame-title">K3</small></h3>
+          <p>What is the drone facing?</p>
+          <p id="frame-answer">The dining table.</p>
+        </div>
+        <div>
+          <h3>Local VLA</h3>
+          <p id="segment-a" class="active-segment"><b>K1–K3</b> Turn left to face the dining table in the distance.</p>
+          <p id="segment-b" class="active-segment"><b>K3–K5</b> Fly forward down the hallway with the kitchen entrance ahead, then turn slightly right so you end facing the bathroom at the far end.</p>
+        </div>
+      </div>
+      <div class="language">
+        <div class="section-head">
+          <h3>Full-route VLN</h3>
+          <div class="switch" role="group" id="select-style" aria-label="Instruction style">
+            <button type="button" aria-pressed="true">Natural</button>
+            <button type="button" aria-pressed="false">Concise</button>
+            <button type="button" aria-pressed="false">Detailed</button>
+            <button type="button" aria-pressed="false">Casual</button>
+          </div>
+        </div>
+        <blockquote id="instruction" aria-live="polite">From beside the dark green sofa, facing the white one, turn left until the dining table is straight ahead in the distance. Fly forward from the sofa toward the dining area and continue into the hallway, keeping the doorway on your left. Then turn slightly right to end up facing the bathroom at the far end of the hall.</blockquote>
+      </div>
+      <details class="more">
+        <summary>How were the trajectories collected and filtered?</summary>
+        <p>We sampled start and goal locations across distinct spatial regions and planned routes using 4D A*. A flight controller followed the waypoints in the simulator. We recorded 6-DoF poses at 10 Hz and rendered a first-person image at each pose.</p>
+        <p>We checked keyframe quality and discarded flights with collisions during collection. About 1.5 million candidate trajectories yielded 691,120 retained flights, with 2,697,915 route-level tasks and 3,078,444 local tasks. Agents can still collide during evaluation.</p>
+      </details>
+    </section>
+
+    <section id="navmaster" class="dark">
+      <div class="wrap block split">
+        <div><p class="eyebrow">NavMaster</p><h2>Planning a route one subtask at a time</h2></div>
+        <p class="lead">NavMaster’s Route Planner breaks a long instruction into local goals. An Execution Supervisor reviews each action proposed by a fine-tuned π<sub>0.5</sub> policy and can accept, adjust, or replace it. When a subtask ends, the planner uses recent observations to set the next goal or finish the route.</p>
+      </div>
+    </section>
+
+    <section id="metric" class="wrap block metric">
+      <div class="region-copy">
+        <p class="eyebrow">Room success rate · RoomSR</p>
+        <h2>Did the drone reach the right room?</h2>
+        <p class="lead">A stop can be close to the goal and still be on the other side of a wall. RoomSR checks whether the final position and goal share a valid spatial region.</p>
+        <div class="switch" role="group" id="select-region" aria-label="Example endpoint">
+          <button type="button" aria-pressed="true" data-state="outside">Across a wall</button>
+          <button type="button" aria-pressed="false" data-state="inside">Same region</button>
+        </div>
+        <p class="explanation" id="region-explanation" aria-live="polite">The stop lies in the neighboring pink region. A distance threshold could count it as a success. RoomSR marks it as a miss.</p>
+      </div>
+      <figure class="region-map">
+        <div id="map" data-state="outside">
+          <img src="assets/regions.png" width="844" height="782" loading="lazy" alt="Color-coded regions on a floor plan. The goal is in the central purple region.">
+          <span class="marker goal">Goal</span>
+          <span class="marker end">Stop</span>
+        </div>
+        <figcaption>Illustrative stops on a benchmark region map</figcaption>
+      </figure>
+    </section>
+
+    <section class="tint" id="results">
+      <div class="wrap block">
+        <div class="section-head">
+          <div><p class="eyebrow">Evaluation</p><h2>Benchmark results</h2></div>
+          <div class="switch" id="select-result" role="group" aria-label="Choose a results table">
+            <button type="button" data-panel="vln" aria-pressed="true">VLN</button>
+            <button type="button" data-panel="vla" aria-pressed="false">VLA</button>
+            <button type="button" data-panel="ablations" aria-pressed="false">Ablations</button>
+          </div>
+        </div>
+        <div id="vln" class="result">
+          <p class="lead">NavMaster reaches the 1.5 m success threshold on 58.09% of its routes. Collisions still occur in 63.81% of episodes. A flight can reach its goal after a collision.</p>
+          <div class="table-wrap" role="region" tabindex="0" aria-label="Long-horizon VLN results">
+            <table>
+              <thead><tr><th>Method</th><th>Routes</th><th>SR @ 1.5 m ↑</th><th>SR @ 1 m ↑</th><th>RoomSR ↑</th><th>NE (m) ↓</th><th>nDTW ↑</th><th>CR ↓</th><th>CSR ↓</th></tr></thead>
+              <tbody>
+                <tr><th>JanusVLN</th><td>8,000</td><td>13.36</td><td>7.36</td><td>19.68</td><td>5.69</td><td>15.99</td><td>76.66</td><td>13.96</td></tr>
+                <tr><th>Uni-NaVid</th><td>8,000</td><td>22.71</td><td>13.36</td><td>29.86</td><td>4.23</td><td>30.91</td><td>82.92</td><td>14.83</td></tr>
+                <tr><th>StreamVLN</th><td>8,000</td><td>27.02</td><td>14.52</td><td>35.91</td><td>3.44</td><td>37.07</td><td>78.71</td><td>13.74</td></tr>
+                <tr class="subset"><th>GPT-6 Astra</th><td>3,000</td><td>52.93</td><td>36.81</td><td>62.57</td><td>2.43</td><td>51.76</td><td>72.86</td><td>7.52</td></tr>
+                <tr class="highlight"><th>NavMaster</th><td>3,000</td><td>58.09</td><td>39.55</td><td>67.21</td><td>2.10</td><td>46.83</td><td>63.81</td><td>5.20</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note">The three fine-tuned VLN baselines use all 8,000 test routes. GPT-6 Astra and NavMaster share a random subset of 3,000 routes with the same instructions.</p>
+        </div>
+        <div id="vla" class="result" hidden>
+          <p class="lead">On local instructions, π<sub>0.5</sub> achieves 53.94% success overall and 50.56% on segments that require multiple action types.</p>
+          <div class="table-wrap" role="region" tabindex="0" aria-label="Local VLA results">
+            <table>
+              <thead><tr><th>Method</th><th>SR ↑</th><th>nDTW ↑</th><th>CR ↓</th><th>Easy SR ↑</th><th>Hard SR ↑</th></tr></thead>
+              <tbody>
+                <tr><th>WorldVLN</th><td>8.31</td><td>3.14</td><td>32.89</td><td>10.80</td><td>7.02</td></tr>
+                <tr><th>StreamVLN</th><td>25.39</td><td>8.30</td><td>4.97</td><td>48.28</td><td>13.53</td></tr>
+                <tr><th>AeroVLA</th><td>31.02</td><td>12.14</td><td>6.75</td><td>34.23</td><td>29.35</td></tr>
+                <tr class="highlight"><th>π<sub>0.5</sub></th><td>53.94</td><td>19.49</td><td>7.42</td><td>60.48</td><td>50.56</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note">All four models use the same random sample of about 22,000 VLA episodes. Success requires a position error below 0.5 m and a yaw error below 45°.</p>
+        </div>
+        <div id="ablations" class="result" hidden>
+          <p class="lead">With the Execution Supervisor, NavMaster’s success rate rises from 31.86% to 58.09% and its collision rate falls from 75.00% to 63.81%.</p>
+          <div class="table-wrap" role="region" tabindex="0" aria-label="NavMaster ablations">
+            <table>
+              <thead><tr><th>Configuration</th><th>SR @ 1.5 m ↑</th><th>RoomSR ↑</th><th>NE (m) ↓</th><th>nDTW ↑</th><th>CR ↓</th><th>CSR ↓</th></tr></thead>
+              <tbody>
+                <tr class="highlight"><th>NavMaster</th><td>58.09</td><td>67.21</td><td>2.10</td><td>46.83</td><td>63.81</td><td>5.20</td></tr>
+                <tr><th>Direct Sol control</th><td>61.44</td><td>66.80</td><td>2.14</td><td>48.93</td><td>79.49</td><td>8.92</td></tr>
+                <tr><th>Without supervisor</th><td>31.86</td><td>37.38</td><td>3.72</td><td>28.75</td><td>75.00</td><td>5.69</td></tr>
+                <tr><th>Static plan</th><td>11.74</td><td>21.79</td><td>5.39</td><td>26.33</td><td>58.22</td><td>5.38</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note">Direct Sol control uses GPT-6.1 Sol to predict discrete actions. The static plan follows a fixed sequence of subtasks prepared before flight.</p>
+        </div>
+        <details class="more">
+          <summary>How to read the metrics</summary>
+          <p>SR is the success rate. RoomSR measures arrival in the target region on episodes with a valid region map. NE is mean navigation error in meters. Normalized dynamic time warping (nDTW) measures how closely the flight follows the reference trajectory.</p>
+          <p>CR is the percentage of episodes with at least one collision. CSR averages the fraction of colliding steps per episode. Scores are percentages except for distance and route counts. Arrows indicate the preferred direction.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap foot">
+    <div><strong>IndoorUAV-v2</strong><a href="mailto:lianzhouhui@pku.edu.cn">lianzhouhui@pku.edu.cn</a></div>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+  <dialog id="enlarged" aria-label="Indoor scene reconstruction">
+    <form method="dialog"><button class="close" aria-label="Close scene">×</button></form>
+    <img alt="">
+  </dialog>
+</body>
+</html>
