@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IndoorUAV-v2 · Indoor Vision-Language UAV Navigation</title>
+  <meta name="description" content="IndoorUAV-v2 is a benchmark for indoor vision-language UAV navigation with 10,000 reconstructed indoor scenes, physics-based flight, and 5.8 million navigation tasks.">
+  <meta name="theme-color" content="#faf9f5">
+  <meta name="citation_title" content="IndoorUAV-v2: Benchmarking Indoor Vision-Language UAV Navigation at Larger Scale and Higher Fidelity">
+  <meta name="citation_author" content="Yu Liu">
+  <meta name="citation_author" content="Bosijin Zhang">
+  <meta name="citation_author" content="Hubert Lim">
+  <meta name="citation_author" content="Xu Liu">
+  <meta name="citation_author" content="Xida Liu">
+  <meta name="citation_author" content="Manni Cui">
+  <meta name="citation_author" content="Zhouhui Lian">
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="wordmark" href="#top">IndoorUAV<span>-v2</span></a>
+      <nav class="site-nav" aria-label="Page sections">
+        <a href="#demo">Demo</a>
+        <a href="#overview">Overview</a>
+        <a href="#benchmark">Benchmark</a>
+        <a href="#navmaster">NavMaster</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content" class="shell">
+    <section class="hero" aria-labelledby="paper-title">
+      <div class="hero-copy">
+        <h1 id="paper-title">
+          <span class="project-name">IndoorUAV-v2<span class="sr-only">:</span></span>
+          <span class="paper-title">Benchmarking Indoor Vision-Language UAV Navigation at Larger Scale and Higher Fidelity</span>
+        </h1>
+        <p class="authors">
+          <span>Yu Liu<sup>1,*</sup>,</span>
+          <span>Bosijin Zhang<sup>2,*</sup>,</span>
+          <span>Hubert Lim<sup>1</sup>,</span>
+          <span>Xu Liu<sup>1</sup>,</span>
+          <span>Xida Liu<sup>1</sup>,</span>
+          <span>Manni Cui<sup>2</sup>,</span>
+          <span>Zhouhui Lian<sup>1,†</sup></span>
+        </p>
+        <ul class="affiliations">
+          <li><sup>1</sup> Wangxuan Institute of Computer Technology, Peking University</li>
+          <li><sup>2</sup> School of Electronic Information and Communications, Huazhong University of Science and Technology</li>
+        </ul>
+        <p class="author-notes">* Equal contribution <span aria-hidden="true">·</span> † Corresponding author</p>
+        <div class="hero-actions">
+          <a class="button button-solid" href="#demo" data-video-start="0">Watch demo</a>
+          <a class="button button-outline" href="#abstract">Read abstract</a>
+        </div>
+      </div>
+
+      <figure class="demo" id="demo">
+        <div class="video-frame">
+          <video id="project-video" width="1600" height="800" controls playsinline preload="none"
+                 poster="assets/demo-poster.webp" aria-label="IndoorUAV-v2 project video">
+            <source src="assets/indooruav-v2-demo.mp4" type="video/mp4">
+            Your browser cannot play this video. <a href="assets/indooruav-v2-demo.mp4">Open the MP4</a>.
+          </video>
+          <button class="video-play" type="button" aria-label="Play project video" data-video-start="0" hidden>
+            <span aria-hidden="true"></span>
+          </button>
+        </div>
+        <figcaption class="demo-caption">
+          <div class="demo-title"><strong>Project video</strong><span>2:53</span></div>
+          <div class="chapters" aria-label="Video chapters">
+            <a href="assets/indooruav-v2-demo.mp4#t=20" data-video-start="20"><span>0:20</span> Benchmark</a>
+            <a href="assets/indooruav-v2-demo.mp4#t=50" data-video-start="50"><span>0:50</span> Simulation</a>
+            <a href="assets/indooruav-v2-demo.mp4#t=82" data-video-start="82"><span>1:22</span> NavMaster</a>
+          </div>
+        </figcaption>
+      </figure>
+    </section>
+
+    <dl class="stats" aria-label="Benchmark at a glance">
+      <div><dt>Indoor scenes</dt><dd>10,000</dd></div>
+      <div><dt>Physically executed trajectories</dt><dd>691,120</dd></div>
+      <div><dt>Long-horizon VLN tasks</dt><dd>2.7M</dd></div>
+      <div><dt>Fine-grained VLA tasks</dt><dd>3.1M</dd></div>
+    </dl>
+
+    <section class="section" id="overview" aria-labelledby="overview-title">
+      <h2 id="overview-title">Overview</h2>
+      <figure class="paper-figure">
+        <a class="figure-link" href="assets/overview.webp" aria-label="Open the full-size benchmark overview">
+          <img src="assets/overview.webp" width="2200" height="895" loading="lazy" decoding="async"
+               alt="IndoorUAV-v2 overview showing scene reconstruction, the physics-based simulation platform, dataset construction, and VLN and VLA evaluation.">
+        </a>
+        <figcaption>From reconstructed indoor scenes and metric-aligned collision geometry to annotated trajectories and navigation evaluation.</figcaption>
+      </figure>
+    </section>
+
+    <section class="section abstract" id="abstract" aria-labelledby="abstract-title">
+      <h2 id="abstract-title">Abstract</h2>
+      <div class="abstract-copy">
+        <p>Enabling UAVs to follow natural-language instructions and navigate safely through complex indoor environments remains a challenge. IndoorUAV-v2 combines 10,000 indoor scenes reconstructed using 2D Gaussian Splatting with metric-aligned collision geometry. The scenes are integrated into Unreal Engine 5 to support continuous six-degree-of-freedom flight dynamics and rigid-body collision detection.</p>
+        <p>An automated pipeline generates 2.7 million long-horizon, cross-region vision-language navigation (VLN) tasks and 3.1 million fine-grained vision-language-action (VLA) tasks with hierarchical instructions. NavMaster pairs a high-level multimodal route planner with an action-level arbitration policy. Evaluations show that precise instruction following and collision-free flight under continuous dynamics remain open challenges.</p>
+      </div>
+    </section>
+
+    <section class="section" id="benchmark" aria-labelledby="benchmark-title">
+      <h2 id="benchmark-title">Benchmark</h2>
+      <div class="feature-grid">
+        <article class="feature">
+          <h3>Scene reconstruction</h3>
+          <p>Indoor environments pair 2D Gaussian visual assets with collision meshes aligned to the same metric coordinates.</p>
+        </article>
+        <article class="feature">
+          <h3>Physics-based flight</h3>
+          <p>Unreal Engine 5 and ProjectAirSim support continuous 6-DoF flight dynamics, rigid-body collisions, and trajectory collection.</p>
+        </article>
+        <article class="feature">
+          <h3>Hierarchical instructions</h3>
+          <p>The annotation pipeline builds frame-level spatial questions, local VLA tasks, and long-horizon VLN routes across rooms and regions.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section method" id="navmaster" aria-labelledby="navmaster-title">
+      <div class="method-copy">
+        <h2 id="navmaster-title">NavMaster</h2>
+        <p>NavMaster breaks a long-range navigation instruction into subtasks and revisits the plan as new observations arrive.</p>
+      </div>
+      <dl class="method-steps">
+        <div>
+          <dt>Route Planner</dt>
+          <dd>Interprets the full instruction and produces the next local navigation objective.</dd>
+        </div>
+        <div>
+          <dt>Execution Supervisor</dt>
+          <dd>Reviews actions from a fine-tuned π<sub>0.5</sub> policy, intervenes when needed, and checks whether the subtask is complete.</dd>
+        </div>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <span>IndoorUAV-v2</span>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </footer>
+</body>
+</html>
