@@ -13,7 +13,7 @@ from unittest.mock import patch
 from evaluation import online, policy
 from environment.common import CAMERA, camera_config, path_samples, read, record, unpack, yaw
 from trajectory.fly import fly
-from trajectory.route import commands, load_route
+from trajectory.route import Profile, commands, load_route
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "trajectory"
 
@@ -22,6 +22,21 @@ PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4
 
 
 class Examples(unittest.TestCase):
+    def test_short_segment_and_threshold(self):
+        for distance in (0.5, 2.7**2 / 11):
+            p = Profile(distance, 2.7, 11)
+            self.assertAlmostEqual(p.ramp, p.brake)
+            self.assertAlmostEqual(p.peak, math.sqrt(11 * distance))
+            self.assertAlmostEqual(p.at(p.ramp)[0], distance / 2)
+            self.assertEqual(p.at(p.end), (distance, 0))
+
+    def test_cruise_segment(self):
+        p = Profile(1, 2.7, 11)
+        self.assertGreater(p.brake, p.ramp)
+        self.assertAlmostEqual(p.brake - p.ramp, (1 - 2.7**2 / 11) / 2.7)
+        self.assertAlmostEqual(p.at((p.ramp + p.brake) / 2)[1], 2.7)
+        self.assertEqual(p.at(p.end), (1, 0))
+
     def test_route(self):
         points = load_route(EXAMPLES / "route.csv", True)
         self.assertEqual(len(points), 4)

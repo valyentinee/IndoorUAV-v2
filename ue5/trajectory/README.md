@@ -29,6 +29,44 @@ change them independently of the image settings.
   nominally every 0.1 s. Gaps are not filled with synthetic poses.
   Check elapsed times and collisions before replay.
 
+## Example flight policy: triangular and trapezoidal profiles
+
+**The flight policy is developer-defined.** The profiles below are one way
+to turn waypoints into control references, not a requirement of the simulator
+or the 10 Hz recorder.
+
+[Profile](route.py) starts and ends each retained segment at zero reference
+speed. For distance `D`, speed limit `v` and acceleration magnitude `a`,
+accelerating to the limit and braking to rest takes `v²/a` metres in total.
+
+| Segment | Reference speed |
+| --- | --- |
+| Short: `D ≤ v²/a` | **Triangular**: accelerate to `sqrt(aD)`, then brake immediately. |
+| Long: `D > v²/a` | **Trapezoidal**: reach `v`, cruise for `(D − v²/a)/v` seconds, then brake. |
+
+For example, with `v = 2.7 m/s` and `a = 11 m/s²` the threshold is about
+0.663 m. The first two 0.5 m moves in [route.csv](route.csv) each yield a
+triangle. With `--merge` they form one 1 m trapezoid, with no intermediate
+stop in the reference. Actual motion depends on the controller and vehicle.
+Yaw uses the same rule independently with the shortest angular displacement,
+angular speed and angular acceleration. The shorter profile holds its endpoint
+until the longer one finishes.
+
+### Replacing the policy
+
+- **Change the speed law:** replace `Profile.at(t)` and the phase boundaries
+  in `commands` together. For example, a jerk-limited S-curve needs different
+  breakpoints. Return distance travelled and speed at time `t`.
+- **Change the waypoint strategy:** replace `commands(points, cfg)` in
+  [route.py](route.py). For a preplanned route, yield `v_north` and `v_east`
+  (m/s), `z` (absolute NED down in metres), `duration` (s), `yaw_is_rate=True`
+  and `yaw` (rad/s). This keeps the existing Project AirSim command interface.
+- **Use feedback:** [fly.py](fly.py) currently prepares the plan before
+  takeoff. For state-dependent control, compute each command inside the
+  flight loop from `drone.get_ground_truth_pose()` instead. Keep the collision
+  check and `pose_callback` independent of the control rate. Offline replay
+  only needs the measured poses, not the policy that produced them.
+
 ## What can be tuned?
 
 These are **example settings**, not mandatory vehicle or benchmark constants.

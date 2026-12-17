@@ -1,4 +1,4 @@
-"""Discrete CSV endpoints -> trapezoidal velocity and yaw-rate references."""
+"""Example policy: triangular or trapezoidal speed and yaw-rate references."""
 import csv
 from itertools import groupby
 import math
@@ -31,6 +31,8 @@ def load_route(path, merge=False):
 
 
 class Profile:
+    """Rest-to-rest reference. No cruise when distance <= limit**2 / accel."""
+
     def __init__(self, distance, limit, accel):
         self.accel, self.distance = accel, distance
         self.ramp = min(limit / accel, math.sqrt(distance / accel))
@@ -48,6 +50,7 @@ class Profile:
 
 
 def commands(points, cfg):
+    """Replace this policy to change how waypoints are flown, not how poses are logged."""
     for key, value in cfg.items():
         if not math.isfinite(value) or value <= 0:
             raise ValueError(key)
