@@ -1,0 +1,53 @@
+[
+  {
+    "phase": "path",
+    "elapsed_s": 0,
+    "ground_truth_pose": {
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": -1.5
+      },
+      "orientation": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 1
+      }
+    }
+  },
+  {
+    "phase": "path",
+    "elapsed_s": 0.1,
+    "ground_truth_pose": {
+      "position": {
+        "x": 0.05,
+        "y": 0,
+        "z": -1.5
+      },
+      "orientation": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 1
+      }
+    }
+  },
+  {
+    "phase": "path",
+    "elapsed_s": 0.2,
+    "ground_truth_pose": {
+      "position": {
+        "x": 0.1,
+        "y": 0,
+        "z": -1.5
+      },
+      "orientation": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 1
+      }
+    }
+  }
+]

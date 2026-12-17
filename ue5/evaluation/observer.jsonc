@@ -1,0 +1,26 @@
+{
+  "physics-type": "non-physics",
+  "links": [{
+    "name": "Frame",
+    "inertial": {
+      "mass": 0.2,
+      "inertia": {"type": "geometry", "geometry": {"box": {"size": "0.212132 0.212132 0.063312"}}}
+    },
+    "collision": {"enabled": true, "restitution": 0.0, "friction": 0.5},
+    "visual": {"geometry": {"type": "unreal_mesh", "name": "/Engine/BasicShapes/Cube",
+                             "scale": "0.212132 0.212132 0.063312"}}
+  }],
+  "sensors": [{
+    "id": "FirstPersonCamera",
+    "type": "camera",
+    "enabled": true,
+    "parent-link": "Frame",
+    "capture-interval": 0.001,
+    "origin": {"xyz": "0 0 0", "rpy-deg": "0 0 0"},
+    "capture-settings": [{
+      "image-type": 0, "capture-enabled": true, "pixels-as-float": false, "compress": false,
+      "width": 400, "height": 400, "fov-degrees": 90, "target-gamma": 2.5
+    }],
+    "gimbal": {"lock-roll": false, "lock-pitch": false, "lock-yaw": false}
+  }]
+}

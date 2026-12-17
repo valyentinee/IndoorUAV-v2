@@ -1,0 +1,15 @@
+{
+  "forward_mps": 2.7,
+  "lateral_mps": 1.0,
+  "vertical_mps": 0.5,
+  "max_mps": 2.9,
+  "accel_mps2": 11.0,
+  "yaw_dps": 100.0,
+  "yaw_accel_dps2": 320.0,
+  "command_s": 0.1,
+  "sample_hz": 10.0,
+  "stable_s": 1.0,
+  "settle_timeout_s": 10.0,
+  "position_tol_m": 0.1,
+  "yaw_tol_deg": 3.0
+}

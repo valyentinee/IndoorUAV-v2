@@ -1,0 +1,7 @@
+{
+  "width": 400,
+  "height": 400,
+  "fov_deg": 90.0,
+  "gamma": 2.5,
+  "warmup_frames": 2
+}
