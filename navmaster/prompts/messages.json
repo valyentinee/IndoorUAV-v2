@@ -1,0 +1,9 @@
+{
+  "master_start": "Navigation instruction: $instruction\nCurrent view: $frame.jpg.\nReply only sub task 1: <subtask instruction> or stop.",
+  "master_return": "Navigation instruction: $instruction\nSub task $subtask: $status. Current view: $frame.jpg; all other attached images are historical.\nReply only sub task $next: <subtask instruction> or stop.",
+  "child_start": "Instruction: $instruction\nDecision $round/16. Initial view: $frame.jpg.\nCandidate: $candidate\nReply only agree, correction JSON with forward_m/right_m/up_m/yaw_right_deg, one allowed discrete action, or stop.",
+  "child_step": "Instruction: $instruction\nDecision $round/16. Current view: $frame.jpg.\nCandidate: $candidate\nReply only agree, correction JSON with forward_m/right_m/up_m/yaw_right_deg, one allowed discrete action, or stop.",
+  "master_retry": "Invalid reply: $error\nReply only sub task $next: <subtask instruction> or stop.",
+  "child_retry": "Invalid reply: $error\nCandidate: $candidate\nReply only agree, valid correction JSON, one allowed discrete action, or stop.",
+  "image_label": "$frame.jpg"
+}

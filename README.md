@@ -1,8 +1,16 @@
 # IndoorUAV-v2
 
+## NavMaster
+
+[NavMaster](navmaster/) implements closed-loop route planning, continuous
+waypoint composition and execution supervision. Start with the
+[scripted episode](navmaster/test_navmaster.py) to trace the interaction
+without a simulator or trained weights. The controller accepts the pose
+format used by [online evaluation](ue5/evaluation/).
+
 ## UE5 implementation notes
 
-This release covers the UE side of IndoorUAV-v2: loading a reconstructed room,
+The UE examples cover loading a reconstructed room,
 collecting physical flights, and exchanging poses and images with a policy.
 Flight collection and online evaluation are **separate modes**. Neither a
 trained model nor a previously recorded trajectory is required for the
