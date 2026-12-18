@@ -23,9 +23,12 @@ Python package. UE's embedded Python runs only the map and replay jobs.
    `PAS_SRC` is the directory containing `client/`. The observer uses OpenCV
    from the client's dependencies. UE Editor Python does not need this package.
 
-Run from `ue5/`. Set `UE_ROOT` (engine installation) and `PAS_SRC` (Project AirSim source) in your shell first.
+Run from `ue5/`. Substitute your own paths; `UE_ROOT` contains `Engine/`,
+and `PAS_SRC` contains `client/`. Use the same client and plugin release.
 
 ```bash
+export UE_ROOT=/path/to/UE_5.7
+export PAS_SRC=/path/to/ProjectAirSim
 python3.10 -m venv ../.venv
 source ../.venv/bin/activate
 python -m pip install "$PAS_SRC/client/python/projectairsim"
@@ -34,10 +37,21 @@ export UE_EDITOR="$UE_ROOT/Engine/Binaries/Linux/UnrealEditor"
   -Project="$PWD/environment/Indoor.uproject" -WaitMutex -NoHotReloadFromIDE
 ```
 
-Check that the three plugin descriptors are exactly `environment/Plugins/ProjectAirSim/ProjectAirSim.uplugin`,
-`environment/Plugins/Drone/Drone.uplugin` and `environment/Plugins/NanoGS/NanoGS.uplugin`.
-The build must produce the Indoor editor module; test a scene before batching.
-Use a writable local checkout and a fresh output directory for each run.
+`environment/Plugins/` should contain `ProjectAirSim/ProjectAirSim.uplugin`,
+`Drone/Drone.uplugin` and `NanoGS/NanoGS.uplugin`, without an extra archive
+directory. Check for `environment/Binaries/Linux/libUnrealEditor-Indoor.so`
+after building. If a library cannot load, run `ldd` on the failing module
+and check the package's `SimLibs/shared_libs` and UE/plugin `Binaries/Linux`
+directories for the missing dependency. Keep library-path changes local to
+the launching shell.
+
+In each new host terminal, return to `ue5/`, activate `../.venv/bin/activate`
+with `source` and set `UE_EDITOR` and `SCENE` as needed. UE loads the map from
+the command line; [common.py](common.py) generates the Project AirSim robot
+and clock configuration inside the output directory. The scene JSON is **not**
+a map. Default ports are 8989 (topics) and 8990 (services); if changed, match
+UE `-topicsport`/`-servicesport` to Python `--topic`/`--service`. Stop the
+previous game before reusing its ports.
 
 ## What changed relative to a blank project
 
@@ -51,10 +65,10 @@ Use a writable local checkout and a fresh output directory for each run.
   It bypasses editor actor factories and selection in NullRHI. With `-IndoorPose`
   only, it hides the Drone1 cube without hiding its camera and keeps query
   collision. Do not use that flag for physical flight.
-- The lab workers also had a persistent scene queue, asset cache and independent
-  swept-box queries. Here a fresh process opens the requested level directly;
-  blocked SetPose steps fail on pose readback. This sample is not the benchmark
-  collision evaluator.
+- [IndoorCollision.cpp](Source/Indoor/IndoorCollision.cpp) checks the moving
+  box separately from SetPose during online evaluation. It uses the Json and
+  PhysicsCore modules. A fresh game process opens a single level; no external
+  scene queue, cache service or scheduler is needed.
 - **Version-specific source compatibility** (only if your plugin exhibits these
   build errors): for the NanoGS `FGaussianClusterBuilder` nested default argument
   error under Clang, remove the redundant defaulted `FBuildSettings` constructor,
@@ -68,6 +82,13 @@ Use a writable local checkout and a fresh output directory for each run.
   adaptations, not changes to the physics engine. No engine fork is required.
 
 ## One scene, two entry points
+
+The paper's visual branch converts a 2DGS reconstruction into a 3DGS
+representation imported by NanoGS. This example starts **after** import:
+one `GaussianSplatAsset` and its aligned `StaticMesh`, not a raw point cloud.
+The mesh needs blocking collision on the interior surfaces; a convex hull
+enclosing an entire room would also block free space. Inspect the collision
+view in UE before flying.
 
 A scene name `S` is a bare identifier such as `scene_00001`. Copy **uncooked**
 packages into the following layout with the editor closed:
@@ -86,15 +107,15 @@ renaming files alone does not rewrite references.
 
 **Existing triplet:** set `SCENE` to the level name, skip generation and open `/Game/Maps/S` directly.
 
-**Asset pair only:** provide a NanoGS splat and a collision-enabled StaticMesh
-(not raw PLY/FBX files), then run:
+**Asset pair only:** generate the map once:
 
 ```bash
 export SCENE=scene_00001
 python -m environment.editor map "$SCENE"
 ```
 
-The [commandlet](build_map.py) creates a non-partitioned level, places
+The [host launcher](editor.py) runs the [commandlet](build_map.py) in UE's
+embedded Python. It creates a non-partitioned level, places
 both actors at the origin, assigns the splat with zero rotation and sets the
 mesh to **roll −90°, pitch 0°, yaw +90°** for the supplied asset convention.
 It uses BlockAll / QueryAndPhysics, no shadows, hidden in game. If your mesh
@@ -103,21 +124,30 @@ the editor and collision visualization: a visible mesh alone does not imply
 usable collision geometry. The script refuses to overwrite an existing map.
 If creation fails after `new_level`, inspect the level before retrying.
 
-For a smoke check, open the map and verify both actor bindings. In Play the
+For a smoke check, open the map and verify both actor bindings. For an
+externally authored map, tag the mesh actor `GeneratedSceneCollision` so
+offline replay also hides it. In Play the
 mesh must disappear but keep collision; the splat must remain visible. If
 preview works but a capture is blank, verify the camera is inside free space,
 the NanoGS build renders scene captures, and the process is not using NullRHI.
 
 ## Test examples
 
-**Host only.** Run from `ue5/` with Python 3.10+. No plugins or GPU are needed
-for these tests. They cover waypoint conversion, motion profiles, sampling,
+**Host only.** The [tests](test_examples.py) need only Python 3.10+.
+They cover waypoint conversion, motion profiles, sampling,
 pose conversion, camera settings and a local policy exchange. The HTTP
 transport is real; UE and drone callbacks are simulated.
 
 ```bash
 python -B -m unittest environment.test_examples -v
 ```
+
+**Choose a start.** Pick a clear point in UE, away from walls and furniture.
+For example, UE `(0,0,150)` cm at zero rotation corresponds to NED `(0,0,-1.5)` m
+and yaw 0°, i.e. online `--start 0 0 -1.5 0` or the first CSV row
+`0,-1.5,0,90,start`. More generally, UE location `(X,Y,Z)` cm and yaw `H`
+give CSV `(Y/100,-Z/100,X/100,90-H)`. Translate the **whole** example path
+to your free location, checking its heading and clearance along the way.
 
 **Camera check in UE.** [poses.json](poses.json) contains three illustrative
 NED poses, 0.1 s apart, with the camera facing north at a height of 1.5 m.

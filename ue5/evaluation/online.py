@@ -6,8 +6,10 @@ import math
 from pathlib import Path
 import time
 from urllib.request import Request, urlopen
+from uuid import uuid4
 
-from environment.common import CAMERA, camera_config, connect, connect_args, read, record, save, unpack
+from environment.common import (CAMERA, QUERIES, camera_config, connect, connect_args,
+                                read, record, save, ue_transform, unpack)
 
 
 def multiply(a, b):
@@ -31,6 +33,7 @@ def apply_delta(pose, action):
 
 
 def observer(cfg):
+    """Fill in the camera template once, using the same settings as offline replay."""
     robot = read(Path(__file__).with_name("observer.jsonc"))
     settings = robot["sensors"][0]["capture-settings"][0]
     settings.update(width=cfg["width"], height=cfg["height"])
@@ -39,22 +42,60 @@ def observer(cfg):
     return robot
 
 
+def query_collision(directory, start, target):
+    """Ask the UE game thread for one collision flag, independent of SetPose."""
+    def endpoint(pose):
+        pos, q = ue_transform(pose)
+        return [*pos, *q]
+
+    a, b = endpoint(start), endpoint(target)
+    if math.dist(a[:3], b[:3]) > 4096:
+        raise ValueError("Split moves longer than 40.96 m before querying UE")
+    directory.mkdir(parents=True, exist_ok=True)
+    token = uuid4().hex
+    temp = directory / (token + ".part")
+    save(temp, dict(id=token, start=a, end=b))
+    temp.replace(directory / "request.json")
+    reply = directory / "reply.json"
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        if reply.is_file():
+            try:
+                result = read(reply)
+            except FileNotFoundError:  # UE may be replacing the previous reply
+                continue
+            if result["id"] == token:
+                return result["collision"]
+        time.sleep(0.01)
+    raise TimeoutError(f"No UE collision response; check -IndoorPose and {directory}")
+
+
 def move(world, drone, target, reset=False):
     from projectairsim.types import Pose
     p, q = unpack(target)
     pose = Pose({"translation": dict(zip("xyz", p)), "rotation": dict(zip("xyzw", q))})
-    if reset:
-        world.set_object_pose("Drone1", pose, teleport=True)
-    elif not drone.set_pose(pose):
+    def reached():
+        actual, rot = unpack(world.get_object_pose("Drone1"))
+        # q and -q represent the same rotation.
+        dot = abs(sum(a*b for a, b in zip(q, rot)))
+        return math.dist(p, actual) < 0.002 and dot >= math.cos(math.radians(0.25)/2)
+
+    if not reset and not drone.set_pose(pose):
         raise RuntimeError("SetPose rejected")
+    # A sweep can block motion. The independent query already recorded the
+    # contact; finish at the model's target so later observations stay aligned.
+    if reset or not reached():
+        try:
+            world.set_object_pose("Drone1", pose, teleport=True)
+        except RuntimeError:
+            if not reached():
+                raise
     deadline = time.monotonic() + 2
     while time.monotonic() < deadline:
-        actual, rot = unpack(world.get_object_pose("Drone1"))
-        dot = abs(sum(a*b for a, b in zip(q, rot)))
-        if math.dist(p, actual) < 0.002 and dot >= math.cos(math.radians(0.25)/2):
+        if reached():
             return
         time.sleep(0.02)
-    raise RuntimeError(f"Pose blocked or not reached: target={p}, actual={actual}")
+    raise RuntimeError(f"Pose readback failed: target={p}")
 
 
 def observe(drone, cfg):
@@ -96,11 +137,14 @@ def episode(args, world, drone, cfg, start):
             save(args.out / (stem + ".json"), dict(pose=actual, limit=True))
             return "limit"
         reply = infer(args.policy, step, args.instruction, actual, png)
-        save(args.out / (stem + ".json"), dict(pose=actual, reply=reply))
         if reply.get("stop") is True:
+            save(args.out / (stem + ".json"), dict(pose=actual, reply=reply))
             return "stop"
         target = reply["pose"] if "pose" in reply else apply_delta(actual, reply["delta"])
+        hit = query_collision(args.queries, actual, target)
         move(world, drone, target)
+        # The flag belongs to the outgoing action from this observation.
+        save(args.out / (stem + ".json"), dict(pose=actual, reply=reply, collision=hit))
 
 
 def main():
@@ -108,6 +152,7 @@ def main():
     connect_args(p)
     p.add_argument("--start", type=float, nargs=4, required=True, metavar=("N","E","D","YAW"))
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--queries", type=Path, default=QUERIES, help="UE Saved/IndoorQueries directory")
     p.add_argument("--policy", default="http://127.0.0.1:8080/step")
     p.add_argument("--limit", type=int, default=16)
     p.add_argument("--camera", type=Path, default=CAMERA)

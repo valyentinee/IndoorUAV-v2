@@ -3,7 +3,8 @@ import json
 import math
 from pathlib import Path
 
-CAMERA = Path(__file__).with_name("camera.json")
+CAMERA = Path(__file__).resolve().with_name("camera.json")
+QUERIES = CAMERA.parent / "Saved" / "IndoorQueries"
 
 
 def read(path):
@@ -46,6 +47,7 @@ def yaw(q):
 
 
 def ue_transform(pose):
+    """Reflect world Z and the quaternion's axial components; UE lengths are cm."""
     (n, e, d), (x, y, z, w) = unpack(pose)
     return (100*n, 100*e, -100*d), (-x, -y, z, w)
 
@@ -57,6 +59,7 @@ def path_samples(rows):
 
 
 def scene_config(start, physics):
+    """The CLI loads the UE map. This config only describes the robot and clock."""
     n, e, d, heading = start
     return {
         "id": "indoor_flight" if physics else "indoor_pose",
@@ -67,6 +70,7 @@ def scene_config(start, physics):
         }],
         "clock": {"type": "steppable", "step-ns": 5000000,
                   "real-time-update-rate": 5000000, "pause-on-start": physics},
+        # Geographic reference for the simulator, not a world-space map offset.
         "home-geo-point": {"latitude": 47.641468, "longitude": -122.140165, "altitude": 122.0},
     }
 

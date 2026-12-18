@@ -15,6 +15,9 @@ change them independently of the image settings.
   `start` row followed by **incoming** action labels. It keeps the initial
   pose and last point of each same-action run, ignoring distance suffixes.
   Do not merge a shifted training CSV or a curved run with important intermediate points.
+  The coordinates determine distance and yaw; the label is only a grouping key.
+  Uniform heading changes whose sum exceeds 180° must remain separate because
+  each segment uses the shortest signed turn.
 - [Flight](fly.py) spawns Drone1 paused, arms it, issues a small lift,
   resumes, and stabilizes at the starting pose. [Profiles](route.py)
   accelerate, optionally cruise and decelerate for each segment and shortest
@@ -27,7 +30,9 @@ change them independently of the image settings.
   `actual_pose` topic measurements during the path, and `collision_events.json`
   records the first contact if any. Sampling uses monotonic receive time,
   nominally every 0.1 s. Gaps are not filled with synthetic poses.
-  Check elapsed times and collisions before replay.
+  `completed` means the command sequence finished without a reported contact;
+  it is not a waypoint accuracy test. Check the final measured pose against
+  the last waypoint. A collision can leave a partial or empty pose file.
 
 ## Example flight policy: triangular and trapezoidal profiles
 
@@ -81,15 +86,23 @@ are strict JSON; keep user copies free of comments.
 | `command_s`, `sample_hz` | Maximum command interval and independent recording rate. Shorter commands are used at ramp boundaries. |
 | `position_tol_m`, `yaw_tol_deg` | Start position and heading error thresholds (0.1 m, 3°). |
 | `stable_s`, `settle_timeout_s` | Required stable window and startup deadline (1 s, 10 s). Startup also checks speed and yaw rate in `fly.py`. |
+| `settle_max_mps` | Horizontal correction speed cap (0.8 m/s) during startup only. |
 
 [quad.jsonc](quad.jsonc) uses FastPhysics and Simple Flight in an X
-layout. The example mass is 0.20 kg for the frame plus four 0.0125 kg rotors.
+layout. The frame and four rotors total 0.20 + 4 × 0.0125 = **0.25 kg**.
+Only the frame collides. The scaled `/Drone/Quadrotor1` convex collider has
+a 0.30 m horizontal diagonal; restitution is 0 and friction is 0.5.
+Propellers use an 80 mm diameter, 27,000 rpm limit and 20 ms motor time constant.
 Adjust link masses, inertia geometry, drag, collision restitution/friction
 and visual mesh scales separately. Inertial dimensions alone do not resize
 the UE collision mesh. Keep rotor positions, turning directions and controller
 actuator order consistent. Rotor thrust/torque coefficients, diameter, maximum
 RPM and smoothing time affect thrust and response; recheck hover after changes.
 The 5 ms steppable physics clock is in [scene_config](../environment/common.py).
+With the example settings there are nominally 20 physics steps per 0.1 s
+command. Control intervals can be shorter at profile boundaries. The 10 Hz
+pose recorder samples independently, after stabilization, so the number of
+images need not equal the number of commands.
 
 [Scene clock](https://iamaisim.github.io/ProjectAirSim/config_scene.html) ·
 [Robot settings](https://iamaisim.github.io/ProjectAirSim/config_robot.html) ·
@@ -102,8 +115,6 @@ Run from `ue5/` with the [environment](../environment/) configured. The
 your own map for physical flight. `--plan-only` needs no simulator.
 
 ```bash
-python -m trajectory.fly trajectory/route.csv --merge --plan-only --out runs/plan
-
 # Terminal A: physics, no renderer
 "$UE_EDITOR" "$PWD/environment/Indoor.uproject" "/Game/Maps/$SCENE" -game -nullrhi \
   -topicsport=8989 -servicesport=8990 -unattended -nosound -stdout
@@ -114,17 +125,25 @@ python -m trajectory.fly trajectory/route.csv --merge --out runs/flight
 
 ## Offline capture
 
+Use a completed run and the same `SCENE`. Stop the game before starting
+the rendering editor. Run the host launcher below, not `capture.py` in
+system Python: the latter imports UE's embedded `unreal` module.
+
 ```bash
 python -m environment.editor capture "$SCENE" --poses runs/flight/pose_samples.json \
   --camera environment/camera.json --out runs/rgb
 ```
 
 This starts an offscreen **rendering** Editor, not NullRHI. No policy or
-Project AirSim client process is needed. Supply the same map as the flight.
+Project AirSim client process is needed.
 The input is an array of `phase: "path"` records with `ground_truth_pose`
 containing `position/orientation` or `translation/rotation` dictionaries
 (NED metres, quaternion keys x/y/z/w). Other phases are skipped.
 Expect `img/00001.png` onwards, `capture_summary.json` and one
 `capture_frames.json` row per path pose. The zero-based `source_index`
-points into the original array; image numbering starts at one.
+points into the original array; image numbering starts at one. To check
+alignment, `capture_frames.json[0]` should reference `img/00001.png` and
+its `source_ground_truth_pose` should equal the source record's
+`ground_truth_pose`. The sample count in `route_summary.json` should
+equal `frames` in `capture_summary.json` for this recorder.
 See [camera settings](../environment/CAMERA.md) for bright/dark pairs.

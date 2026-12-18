@@ -18,7 +18,10 @@ def load_route(path, merge=False):
             action = row["action"].strip().lower()
             if not action or action in ("start", "stop"):
                 raise ValueError("Use the original, not shifted annotation CSV")
-            return re.sub(r"[0-9.]+$", "", action)
+            # Dataset and paper spellings: forward0.15, forward_0.50m.
+            if re.fullmatch(r"forward_?[0-9]+(?:\.[0-9]+)?m?", action):
+                return "forward"
+            return action
 
         rows = [rows[0]] + [list(run)[-1] for _, run in groupby(rows[1:], kind)]
     points = []
@@ -58,6 +61,8 @@ def commands(points, cfg):
         dn, de, dd = (b[i]-a[i] for i in range(3))
         distance = math.hypot(dn, de, dd)
         h = math.radians(a[3])
+        # Classify displacement in the starting body frame. Commands below
+        # remain in world NED; a lateral move need not be east or west.
         forward = dn*math.cos(h) + de*math.sin(h)
         lateral = de*math.cos(h) - dn*math.sin(h)
         speed = cfg["lateral_mps"] if abs(lateral) > abs(forward) else cfg["forward_mps"]

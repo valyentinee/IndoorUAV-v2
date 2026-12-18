@@ -21,14 +21,16 @@ async def fly(client, world, drone, start, cfg, plan, samples, events):
     n, e, d, heading = start
     heading = math.radians(heading)
     period = 1 / cfg["sample_hz"]
+    # Gate recording independently of physics ticks and velocity commands.
     epoch = None
     due = 0
 
     def pose_callback(_, pose):
         nonlocal due
-        if epoch is None or events:
+        start_time = epoch
+        if start_time is None or events:
             return
-        elapsed = monotonic() - epoch
+        elapsed = monotonic() - start_time
         if elapsed >= due:
             samples.append({"phase": "path", "elapsed_s": elapsed,
                             "ground_truth_pose": record(*unpack(pose))})
@@ -56,6 +58,7 @@ async def fly(client, world, drone, start, cfg, plan, samples, events):
     client.subscribe(drone.robot_info["collision_info"], collision_callback)
     if drone.enable_api_control() is False or drone.arm() is False:
         raise RuntimeError("Could not arm Drone1")
+    # Queue a 5 cm lift before resuming the paused clock; negative D is up.
     await send(resume=True, v_north=0, v_east=0, z=d-0.05, duration=0.3,
                yaw_is_rate=False, yaw=heading)
 
@@ -68,6 +71,7 @@ async def fly(client, world, drone, start, cfg, plan, samples, events):
         h, now = yaw(quat), monotonic()
         close = (math.dist(pos, start[:3]) <= cfg["position_tol_m"] and
                  abs(math.degrees(math.remainder(heading-h, math.tau))) <= cfg["yaw_tol_deg"])
+        # Require low measured drift (0.25 m/s, 15 deg/s), not just proximity.
         if prev and close and math.dist(pos, prev[0]) <= 0.25*(now-prev[2]) and (
                 abs(math.degrees(math.remainder(h-prev[1], math.tau))) <= 15*(now-prev[2])):
             stable = stable or now
@@ -77,15 +81,19 @@ async def fly(client, world, drone, start, cfg, plan, samples, events):
             stable = None
         prev = pos, h, now
         vn, ve = 2*(n-pos[0]), 2*(e-pos[1])
-        factor = 0.8 / max(0.8, math.hypot(vn, ve))
+        cap = cfg["settle_max_mps"]
+        factor = cap / max(cap, math.hypot(vn, ve))
         await send(v_north=vn*factor, v_east=ve*factor, z=d,
                    duration=cfg["command_s"], yaw_is_rate=False, yaw=heading)
     else:
         raise TimeoutError("Unstable start; check clearance, coordinates and vehicle settings")
 
     epoch = monotonic()
-    for cmd in plan:
-        await send(**cmd)
+    try:
+        for cmd in plan:
+            await send(**cmd)
+    finally:
+        epoch = None  # do not record shutdown or a post-path hover
     check()
     if not samples:
         raise RuntimeError("No actual_pose messages received")

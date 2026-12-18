@@ -1,0 +1,12 @@
+/.venv/
+/ue5/environment/Binaries/
+/ue5/environment/Content/
+/ue5/environment/DerivedDataCache/
+/ue5/environment/Intermediate/
+/ue5/environment/Plugins/
+/ue5/environment/Saved/
+/ue5/runs/
+__pycache__/
+*.pyc
+*.sln
+.vs/

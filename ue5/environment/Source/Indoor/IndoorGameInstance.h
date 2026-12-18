@@ -28,7 +28,9 @@ public:
     virtual void Shutdown() override;
 
 private:
-    bool HideProxy(float Delta);
+    bool TickObserver(float Delta);
+    void PollCollision(UStaticMeshComponent* Body);
+    FString LastQuery;
     FTSTicker::FDelegateHandle Ticker;
     TWeakObjectPtr<UStaticMeshComponent> Proxy;
 };

@@ -18,8 +18,7 @@
     "capture-interval": 0.001,
     "origin": {"xyz": "0 0 0", "rpy-deg": "0 0 0"},
     "capture-settings": [{
-      "image-type": 0, "capture-enabled": true, "pixels-as-float": false, "compress": false,
-      "width": 400, "height": 400, "fov-degrees": 90, "target-gamma": 2.5
+      "image-type": 0, "capture-enabled": true, "pixels-as-float": false, "compress": false
     }],
     "gimbal": {"lock-roll": false, "lock-pitch": false, "lock-yaw": false}
   }]

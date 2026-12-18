@@ -8,6 +8,7 @@
   "yaw_accel_dps2": 320.0,
   "command_s": 0.1,
   "sample_hz": 10.0,
+  "settle_max_mps": 0.8,
   "stable_s": 1.0,
   "settle_timeout_s": 10.0,
   "position_tol_m": 0.1,

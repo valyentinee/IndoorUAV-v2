@@ -1,9 +1,9 @@
 # Camera reference
 
-Both [pose replay](../trajectory/capture.py) and the [online client](../evaluation/online.py)
+Both the [replay launcher](editor.py) and the [online client](../evaluation/online.py)
 accept `--camera path/to/settings.json`. Start from [camera.json](camera.json).
 Use plain JSON. The online script copies values into the generated
-`robot.jsonc`, overriding the camera template. Replay sets UE properties
+`robot.jsonc`, filling the camera template at runtime. Replay sets UE properties
 directly. Neither modifies the input poses.
 
 | Setting | Example | Meaning and effect |
@@ -20,7 +20,7 @@ twice with separate output directories and only `gamma` changed. Match
 
 ## Mount and stream settings
 
-The [online robot](../evaluation/observer.jsonc) mounts `FirstPersonCamera` on
+The [online robot template](../evaluation/observer.jsonc) mounts `FirstPersonCamera` on
 `Frame`. The script uses that ID and requests `ImageType.SCENE`.
 
 | Field | Meaning |
@@ -33,14 +33,17 @@ The [online robot](../evaluation/observer.jsonc) mounts `FirstPersonCamera` on
 | `image-type` | 0 = scene color. Depth needs another request, decoding and storage format. |
 | `pixels-as-float`, `compress` | Both false select the byte color path used by `unpack_image`; change the decoder if changing the payload. OpenCV takes BGR and writes a normal color PNG. |
 
-Offline replay uses a separate `SceneCapture2D` with final LDR color,
+[Offline replay](../trajectory/capture.py) uses a separate `SceneCapture2D` with final LDR color,
 RGBA8 render target, no automatic tick/movement capture, no vehicle or mount
 offset. The conversion is NED metres → UE centimetres `(100N,100E,-100D)`
 and quaternion `(x,y,z,w) → (-x,-y,z,w)` before UE converts it to a rotator.
 Each sample drives one explicit capture after warm-up. To reproduce a nonzero
 mount offline, compose that same local transform before setting the camera pose;
 editing the online robot alone does not change replay. Different render paths
-are not guaranteed to be pixel-identical.
+are not guaranteed to be pixel-identical. The example outputs first-person
+color only. A chase view needs a separate camera transform and visible vehicle.
+The paper's auxiliary depth and normal maps were rendered separately in SIBR;
+they are not produced by changing gamma or the RGB image type alone.
 
 [Project AirSim camera manual](https://iamaisim.github.io/ProjectAirSim/sensors/camera_capture_settings.html)
 · [Robot configuration](https://iamaisim.github.io/ProjectAirSim/config_robot.html)

@@ -26,21 +26,28 @@ void UIndoorGameInstance::Init()
     if (FParse::Param(FCommandLine::Get(), TEXT("IndoorPose")))
     {
         Ticker = FTSTicker::GetCoreTicker().AddTicker(
-            FTickerDelegate::CreateUObject(this, &UIndoorGameInstance::HideProxy), 0.1f);
+            FTickerDelegate::CreateUObject(this, &UIndoorGameInstance::TickObserver), 0.01f);
     }
 }
 
-bool UIndoorGameInstance::HideProxy(float)
+bool UIndoorGameInstance::TickObserver(float)
 {
-    if (Proxy.IsValid() || !GetWorld()) return true;
+    if (!GetWorld()) return true;
+    if (Proxy.IsValid())
+    {
+        PollCollision(Proxy.Get());
+        return true;
+    }
     for (TActorIterator<AActor> It(GetWorld()); It; ++It)
     {
         if (It->GetFName() != FName(TEXT("Drone1"))) continue;
         if (auto* Body = Cast<UStaticMeshComponent>(It->GetRootComponent()))
         {
+            Body->SetSimulatePhysics(false);
             Body->SetVisibility(false, false);
             Body->SetHiddenInGame(true, false);
             Body->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+            Body->SetCollisionResponseToAllChannels(ECR_Block);
             Proxy = Body;
             break;
         }
